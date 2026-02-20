@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>企业税务风险检测</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: #f5f7fa;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 12px;
+      margin: 0;
+    }
+    .box {
+      width: 100%;
+      max-width: 900px;
+      background: white;
+      border-radius: 24px;
+      padding: 20px 16px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+    }
+    h2 {
+      color: #165DFF;
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 500;
+      margin: 0 0 16px 0;
+      letter-spacing: 0.5px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+    @media (min-width: 560px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px 20px;
+      }
+    }
+    .item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .label-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      font-size: 14px;
+      color: #1f2f3e;
+    }
+    .required-star {
+      color: #f53f3f;
+      font-size: 14px;
+      margin-left: 2px;
+    }
+    .hint-tag {
+      background: #f0f3f9;
+      color: #3b4e62;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 30px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    input, select {
+      padding: 12px 14px;
+      border: 1px solid #d9e0e8;
+      border-radius: 14px;
+      font-size: 15px;
+      font-family: inherit;
+      background: white;
+      transition: 0.15s;
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input:focus, select:focus {
+      border-color: #165DFF;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.1);
+    }
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .percent-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .percent-wrapper input {
+      padding-right: 40px;
+    }
+    .percent-wrapper::after {
+      content: "%";
+      position: absolute;
+      right: 16px;
+      color: #6f7d8e;
+      font-size: 15px;
+      pointer-events: none;
+    }
+    button {
+      background: #165DFF;
+      color: white;
+      border: none;
+      padding: 16px 14px;
+      border-radius: 40px;
+      font-size: 17px;
+      font-weight: 500;
+      margin-top: 28px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 6px 14px rgba(22, 93, 255, 0.2);
+    }
+    button:active {
+      background: #0e42c4;
+      transform: scale(0.99);
+    }
+    .result {
+      background: #f8faff;
+      padding: 18px 14px;
+      border-radius: 20px;
+      margin-top: 24px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      word-break: break-word;
+      white-space: pre-wrap;
+      border: 1px solid #e5ebf3;
+      color: #1e293b;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .mianze {
+      text-align: center;
+      font-size: 11px;
+      color: #9aa8b9;
+      margin-top: 18px;
+      line-height: 1.5;
+      border-top: 1px solid #edf2f7;
+      padding-top: 14px;
+    }
+    input::placeholder {
+      color: #b5c0cf;
+      font-size: 14px;
+    }
+    .footnote {
+      font-size: 12px;
+      color: #7e8c9e;
+      margin-top: 6px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>企业税务风险检测</h2>
+  <div class="grid">
+    <!-- 基础信息 -->
+    <div class="item">
+      <div class="label-row"><span>公司名称</span><span class="hint-tag">必填</span></div>
+      <input type="text" id="c" placeholder="例如：XX科技有限公司">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>年度销售收入（元）</span><span class="hint-tag">必填</span></div>
+      <input type="number" id="income" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <!-- 增值税相关 -->
+    <div class="item">
+      <div class="label-row"><span>销项税额（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="output_tax" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>进项税额（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="input_tax" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>增值税申报收入（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="vat_income" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <!-- 利润与成本 -->
+    <div class="item">
+      <div class="label-row"><span>利润总额（元）</span><span class="hint-tag">必填</span></div>
+      <input type="number" id="profit" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>主营业务成本（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="cost" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>所得税申报收入（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="it_income" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>本期毛利率（%）</span><span class="hint-tag">选填</span></div>
+      <div class="percent-wrapper">
+        <input type="number" id="gross_rate" step="0.1" placeholder="例如 15.6" min="0" max="100">
+      </div>
+    </div>
+    <div class="item">
+      <div class="label-row"><span>上年毛利率（%）</span><span class="hint-tag">选填</span></div>
+      <div class="percent-wrapper">
+        <input type="number" id="gross_rate_last" step="0.1" placeholder="例如 16.2" min="0" max="100">
+      </div>
+    </div>
+    <div class="item">
+      <div class="label-row"><span>连续亏损月数</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="loss_months" placeholder="请输入月数" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>近12个月零负申报次数</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="zero_declare" placeholder="请输入次数" min="0">
+    </div>
+    <!-- 人员与薪酬社保 -->
+    <div class="item">
+      <div class="label-row"><span>员工人数</span><span class="hint-tag">必填</span></div>
+      <input type="number" id="employee_num" placeholder="请输入人数" min="1">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>年度工资总额（元）</span><span class="hint-tag">必填</span></div>
+      <input type="number" id="salary_total" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>社保缴费基数合计（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="social_base" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>社保参保人数</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="social_num" placeholder="请输入人数" min="0">
+    </div>
+    <!-- 发票相关 -->
+    <div class="item">
+      <div class="label-row"><span>月开票总份数</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="invoice_total" placeholder="请输入份数" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>月红冲作废份数</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="invoice_red" placeholder="请输入份数" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>作废后重开份数</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="invoice_reopen" placeholder="请输入份数" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>近6个月增版增量次数</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="invoice_up" placeholder="请输入次数" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>月末2天作废份数</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="invoice_end_red" placeholder="请输入份数" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>跨年发票金额（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="over_year_invoice" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>进销品名/编码是否一致</span><span class="hint-tag">选填</span></div>
+      <select id="item_match">
+        <option value="是">是</option>
+        <option value="否">否</option>
+      </select>
+    </div>
+    <!-- 资金与账户 -->
+    <div class="item">
+      <div class="label-row"><span>老板私户月均收款（元）</span><span class="hint-tag">必填</span></div>
+      <input type="number" id="private_trans" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>银行流水年收入（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="bank_income" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>应收账款（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="receivable" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>应付账款（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="payable" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>其他应收款（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="other_receive" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>其他应付款（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="other_pay" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <!-- 资产相关 -->
+    <div class="item">
+      <div class="label-row"><span>期末存货（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="stock" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>固定资产原值（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="fixed_asset" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>累计折旧（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="depreciation" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>流动资产合计（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="current_asset" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <!-- 费用相关 -->
+    <div class="item">
+      <div class="label-row"><span>期间费用（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="expense" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>咨询/服务/会议费（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="consult_fee" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <!-- 风险特征相关 -->
+    <div class="item">
+      <div class="label-row"><span>关联方交易金额（元）</span><span class="hint-tag">选填</span></div>
+      <input type="number" id="related_trade" placeholder="请输入≥0的金额" min="0">
+    </div>
+    <div class="item">
+      <div class="label-row"><span>是否享受税收优惠</span><span class="hint-tag">选填</span></div>
+      <select id="tax_prefer">
+        <option value="否">否</option>
+        <option value="是">是</option>
+      </select>
+    </div>
+    <div class="item">
+      <div class="label-row"><span>是否存在资金回流</span><span class="hint-tag">选填</span></div>
+      <select id="fund_back">
+        <option value="否">否</option>
+        <option value="是">是</option>
+      </select>
+    </div>
+    <div class="item">
+      <div class="label-row"><span>是否同IP多家开票</span><span class="hint-tag">选填</span></div>
+      <select id="same_ip">
+        <option value="否">否</option>
+        <option value="是">是</option>
+      </select>
+    </div>
+    <div class="item">
+      <div class="label-row"><span>是否异常地址/空壳</span><span class="hint-tag">选填</span></div>
+      <select id="shell_company">
+        <option value="否">否</option>
+        <option value="是">是</option>
+      </select>
+    </div>
+    <div class="item">
+      <div class="label-row"><span>是否申请留抵退税</span><span class="hint-tag">选填</span></div>
+      <select id="refund_apply">
+        <option value="否">否</option>
+        <option value="是">是</option>
+      </select>
+    </div>
+  </div>
+  <div class="footnote">
+    ⚡ 标注「必填」为核心项，其他为选填；百分比字段直接输入数字即可（如5代表5%）。
+  </div>
+  <button onclick="generateCode()">提交生成检测密文</button>
+  <div class="result" id="resultBox" style="display: none;"></div>
+  <div class="mianze">
+    本检测结果仅供内部参考，不构成税务法律依据；<br>
+    最终以主管税务机关（税务局）口径及实际核查结果为准。
+  </div>
+</div>
+
+<script>
+// 核心：生成密文/乱码（和你原始版逻辑一致，btoa加密）
+function generateCode() {
+  // 获取所有输入框数据
+  let formData = {
+    c: document.getElementById('c').value.trim(),
+    income: document.getElementById('income').value.trim() || "0",
+    output_tax: document.getElementById('output_tax').value.trim() || "0",
+    input_tax: document.getElementById('input_tax').value.trim() || "0",
+    profit: document.getElementById('profit').value.trim() || "0",
+    cost: document.getElementById('cost').value.trim() || "0",
+    employee_num: document.getElementById('employee_num').value.trim() || "1",
+    salary_total: document.getElementById('salary_total').value.trim() || "0",
+    private_trans: document.getElementById('private_trans').value.trim() || "0",
+    invoice_total: document.getElementById('invoice_total').value.trim() || "0",
+    invoice_red: document.getElementById('invoice_red').value.trim() || "0",
+    invoice_reopen: document.getElementById('invoice_reopen').value.trim() || "0",
+    invoice_up: document.getElementById('invoice_up').value.trim() || "0",
+    invoice_end_red: document.getElementById('invoice_end_red').value.trim() || "0",
+    item_match: document.getElementById('item_match').value,
+    stock: document.getElementById('stock').value.trim() || "0",
+    receivable: document.getElementById('receivable').value.trim() || "0",
+    payable: document.getElementById('payable').value.trim() || "0",
+    other_receive: document.getElementById('other_receive').value.trim() || "0",
+    other_pay: document.getElementById('other_pay').value.trim() || "0",
+    fixed_asset: document.getElementById('fixed_asset').value.trim() || "0",
+    depreciation: document.getElementById('depreciation').value.trim() || "0",
+    current_asset: document.getElementById('current_asset').value.trim() || "0",
+    expense: document.getElementById('expense').value.trim() || "0",
+    consult_fee: document.getElementById('consult_fee').value.trim() || "0",
+    vat_income: document.getElementById('vat_income').value.trim() || "0",
+    it_income: document.getElementById('it_income').value.trim() || "0",
+    bank_income: document.getElementById('bank_income').value.trim() || "0",
+    social_base: document.getElementById('social_base').value.trim() || "0",
+    social_num: document.getElementById('social_num').value.trim() || "0",
+    gross_rate: document.getElementById('gross_rate').value.trim() || "0",
+    gross_rate_last: document.getElementById('gross_rate_last').value.trim() || "0",
+    loss_months: document.getElementById('loss_months').value.trim() || "0",
+    zero_declare: document.getElementById('zero_declare').value.trim() || "0",
+    over_year_invoice: document.getElementById('over_year_invoice').value.trim() || "0",
+    related_trade: document.getElementById('related_trade').value.trim() || "0",
+    tax_prefer: document.getElementById('tax_prefer').value,
+    fund_back: document.getElementById('fund_back').value,
+    same_ip: document.getElementById('same_ip').value,
+    shell_company: document.getElementById('shell_company').value,
+    refund_apply: document.getElementById('refund_apply').value
+  };
+
+  // 转JSON→加密成密文（就是你要的“乱码”）
+  let jsonStr = JSON.stringify(formData);
+  let cipherText = btoa(unescape(encodeURIComponent(jsonStr)));
+  
+  // 显示密文
+  let resultBox = document.getElementById('resultBox');
+  resultBox.innerText = cipherText;
+  resultBox.style.display = "block";
+  // 滚动到密文区域
+  resultBox.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
